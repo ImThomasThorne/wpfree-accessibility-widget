@@ -1268,9 +1268,15 @@
 				var newFg = fg && bestNeutral(fg, eff);
 				if (newFg) write(node, 'color', rgbCss(newFg));
 
-				// Borders that follow the text colour (currentColor) update automatically.
+				// A border the same colour as the text (currentColor, or set explicitly to the
+				// same value, e.g. Contact Form 7 fields styled `border: 1px solid <contrast>`)
+				// gets whatever the text got. Computed styles can't tell the two apart, so set
+				// it explicitly; otherwise an explicit black border stays black on a now-black field.
 				j.borders.forEach(function (pair) {
-					if (pair[1] === j.color) return;
+					if (pair[1] === j.color) {
+						if (newFg) write(node, pair[0], rgbCss(newFg));
+						return;
+					}
 					var c = parseRGB(pair[1]);
 					if (c && swappable(c)) write(node, pair[0], rgbCss(swapRGB(c)));
 				});
