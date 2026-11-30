@@ -159,7 +159,7 @@ html.fa11y-cursor-2 body :is(a, button, [role="button"], label, summary) *:not(#
 html[class*="fa11y-cursor-"] #wpadminbar { cursor: auto !important; }
 
 /* ==========================================================================
-   Colour filter layer (contrast, inverted / dark mode, saturation).
+   Colour filter layer (contrast, inverted, saturation).
    A transparent full-screen layer filters whatever is painted behind it, so
    the WordPress admin bar (z-index 99999) and the accessibility widget sit
    above it untouched, and fixed headers keep working.
@@ -172,35 +172,6 @@ html.fa11y-filtered::before {
 	pointer-events: none;
 	-webkit-backdrop-filter: var(--fa11y-filter);
 	backdrop-filter: var(--fa11y-filter);
-}
-
-/* Dark mode (profile): JavaScript works out the swapped colour for each element and
-   stores it in an inline --fa11y-dm-* variable, listing which ones in data-fa11y-dm.
-   Applied here with !important so it beats theme rules that use !important too
-   (e.g. WordPress's .has-base-background-color). Highlight Links and read-aloud use
-   more specific selectors, so they still win over these. */
-html.fa11y-dark-mode [data-fa11y-dm~="bg"] { background-color: var(--fa11y-dm-bg) !important; }
-html.fa11y-dark-mode [data-fa11y-dm~="color"] { color: var(--fa11y-dm-color) !important; }
-html.fa11y-dark-mode [data-fa11y-dm~="fill"] { fill: var(--fa11y-dm-fill) !important; }
-html.fa11y-dark-mode [data-fa11y-dm~="stroke"] { stroke: var(--fa11y-dm-stroke) !important; }
-html.fa11y-dark-mode [data-fa11y-dm~="shadow"] { box-shadow: var(--fa11y-dm-shadow) !important; }
-html.fa11y-dark-mode [data-fa11y-dm~="bt"] { border-top-color: var(--fa11y-dm-bt) !important; }
-html.fa11y-dark-mode [data-fa11y-dm~="br"] { border-right-color: var(--fa11y-dm-br) !important; }
-html.fa11y-dark-mode [data-fa11y-dm~="bb"] { border-bottom-color: var(--fa11y-dm-bb) !important; }
-html.fa11y-dark-mode [data-fa11y-dm~="bl"] { border-left-color: var(--fa11y-dm-bl) !important; }
-/* Form fields with a background-image arrow/icon are inverted as a whole (see startDarkMode). */
-html.fa11y-dark-mode [data-fa11y-dm~="invert"] { filter: var(--fa11y-dm-invert) !important; }
-/* Placeholder text follows the field's swapped text colour. */
-html.fa11y-dark-mode [data-fa11y-dm~="color"]::placeholder { color: var(--fa11y-dm-color) !important; opacity: 0.7 !important; }
-
-/* Until the swap has run, cover the page in black so returning visitors don't see a white flash. */
-html.fa11y-dark-mode:not([data-fa11y-dark-ready])::after {
-	content: "";
-	position: fixed;
-	inset: 0;
-	z-index: 2147483647;
-	background: #000;
-	pointer-events: none;
 }
 
 /* ==========================================================================
@@ -253,7 +224,7 @@ html.fa11y-dark-mode:not([data-fa11y-dark-ready])::after {
 }
 .fa11y-magnifier-tip[hidden] { display: none; }
 
-/* Class doubled so it outranks dark mode's [data-fa11y-dm] rules. */
+/* Class doubled so it outranks the dark mode toggle's [data-fa11y-dm] rules (fa11y-dark.css). */
 html body .fa11y-speaking.fa11y-speaking {
 	outline: 3px solid #ffd400 !important;
 	outline-offset: 2px !important;

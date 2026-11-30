@@ -19,8 +19,11 @@ const out = path.resolve(__dirname, 'assets');
 const files = [
 	'js/fa11y-early.js',
 	'js/fa11y-widget.js',
+	'js/fa11y-dark-early.js',
+	'js/fa11y-dark.js',
 	'css/fa11y-features.css',
 	'css/fa11y-widget.css',
+	'css/fa11y-dark.css',
 	'fonts/OpenDyslexic-Regular.woff',
 	'fonts/OpenDyslexic-Bold.woff',
 	'fonts/LICENSE-OpenDyslexic.txt',

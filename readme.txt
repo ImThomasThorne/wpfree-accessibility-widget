@@ -20,7 +20,9 @@ Adds a floating accessibility button to every page. Visitors can personalise the
 
 **Orientation & navigation:** Read aloud (text to speech), page structure navigator (headings, landmarks, links), reading guide, reading mask, stop animations (including GIFs and autoplaying video), mute sounds, hide images, big black or white cursor, highlight on hover, highlight focus.
 
-**Settings (Settings → Accessibility Widget):** Position (six placements) and offsets, icon (four choices), size, shape, button and accent colours with live WCAG contrast checks, light/dark/auto menu theme, menu title, accessibility statement link, Alt + A shortcut, hide on mobile or desktop, remember choices, follow the device's reduced-motion setting, and switch every feature or profile on or off.
+**Dark mode toggle:** A separate day/night button you place yourself, with the "Dark Mode Toggle" block (for example in your header) or the `[fa11y_dark_toggle]` shortcode in other page builders. It swaps your site's light and dark colours, leaves brand colours and photos alone, and remembers each visitor's choice. Works with or without the accessibility menu.
+
+**Settings (Settings → Accessibility Widget):** Position (six placements) and offsets, icon (four choices), size, shape, button and accent colours with live WCAG contrast checks, light/dark/auto menu theme, menu title, accessibility statement link, Alt + A shortcut, hide on mobile or desktop, remember choices, follow the device's reduced-motion setting, switch every feature or profile on or off, and the dark mode toggle's on/off switch and colours.
 
 = Accessibility of the widget itself =
 
@@ -36,7 +38,7 @@ An overlay widget helps people personalise their experience, but it does not mak
 
 = Privacy =
 
-No cookies, no analytics, no third-party requests. Preferences are stored in the visitor's browser (localStorage, or sessionStorage if "remember" is off).
+No cookies, no analytics, no third-party requests. Preferences are stored in the visitor's browser (localStorage, or sessionStorage if "remember" is off). The dark mode choice is stored in localStorage under `fa11y-dark`.
 
 The only outside connection is server-side: about every 12 hours your site asks GitHub (api.github.com) whether a new version of the plugin has been released. Visitors' browsers never contact GitHub.
 
@@ -47,6 +49,7 @@ Updates come from this plugin's GitHub releases (https://github.com/ImThomasThor
 
 * `fa11y_should_load` (bool): disable the widget on specific pages.
 * `fa11y_config` (array): modify the configuration passed to JavaScript.
+* `fa11y_dark_mode_enabled` (bool): turn the dark mode toggle off, e.g. on specific pages.
 
 == Changelog ==
 

@@ -89,7 +89,6 @@ class FA11Y_Settings {
 			'cognitive' => __( 'Cognitive & learning', 'wpfree-accessibility-widget' ),
 			'motor'     => __( 'Motor impaired', 'wpfree-accessibility-widget' ),
 			'dyslexia'  => __( 'Dyslexia friendly', 'wpfree-accessibility-widget' ),
-			'dark'      => __( 'Dark mode', 'wpfree-accessibility-widget' ),
 		);
 	}
 
@@ -167,6 +166,7 @@ class FA11Y_Settings {
 			'button_fg'         => '#FFFFFF',
 			'accent'            => '#0B3A66',
 			'panel_theme'       => 'light',
+			'dark_enabled'      => 1,  // Dark mode toggle (block / shortcode) available on the front end.
 			'dark_light'        => '', // Dark mode: the site's light colour (blank = pure white).
 			'dark_dark'         => '', // Dark mode: the site's dark colour (blank = pure black).
 			'title'             => __( 'Accessibility Menu', 'wpfree-accessibility-widget' ),
@@ -214,7 +214,7 @@ class FA11Y_Settings {
 		$input = is_array( $input ) ? $input : array();
 		$out   = array();
 
-		foreach ( array( 'enabled', 'shortcut', 'remember', 'hide_mobile', 'hide_desktop', 'respect_os_motion' ) as $key ) {
+		foreach ( array( 'enabled', 'shortcut', 'remember', 'hide_mobile', 'hide_desktop', 'respect_os_motion', 'dark_enabled' ) as $key ) {
 			$out[ $key ] = empty( $input[ $key ] ) ? 0 : 1;
 		}
 

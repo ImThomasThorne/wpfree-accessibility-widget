@@ -3,7 +3,7 @@
  * Plugin Name:       WP Free Accessibility Widget
  * Plugin URI:        https://github.com/ImThomasThorne/wpfree-accessibility-widget
  * Description:      A lightweight, WCAG-friendly accessibility menu that lets visitors adjust text size, spacing, fonts, contrast, colours, cursors, reading aids, text-to-speech and more. Fully configurable placement and colours.
- * Version:           1.0.8
+ * Version:           1.0.9
  * Requires at least: 6.3
  * Requires PHP:      7.4
  * License:           GPL-2.0-or-later
@@ -26,6 +26,7 @@ define( 'FA11Y_URL', plugin_dir_url( __FILE__ ) );
 
 require_once FA11Y_DIR . 'includes/class-fa11y-settings.php';
 require_once FA11Y_DIR . 'includes/class-fa11y-frontend.php';
+require_once FA11Y_DIR . 'includes/class-fa11y-dark-mode.php';
 
 if ( is_admin() ) {
 	require_once FA11Y_DIR . 'includes/class-fa11y-admin.php';
@@ -33,6 +34,8 @@ if ( is_admin() ) {
 }
 
 FA11Y_Frontend::init();
+// Dark mode has its own toggle (block / shortcode), separate from the accessibility menu.
+FA11Y_Dark_Mode::init();
 
 // Updates are served from GitHub releases via plugin-update-checker (bundled
 // in plugin-update-checker/). Sites see an update when a release is published

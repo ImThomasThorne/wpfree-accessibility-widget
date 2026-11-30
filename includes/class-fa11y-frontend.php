@@ -62,11 +62,6 @@ class FA11Y_Frontend {
 				'accent'   => $s['accent'],
 				'accentFg' => FA11Y_Settings::readable_on( $s['accent'] ),
 			),
-			// Dark mode swaps these two (blank = pure white / pure black).
-			'darkMode'        => array(
-				'light' => $s['dark_light'],
-				'dark'  => $s['dark_dark'],
-			),
 			'title'           => $s['title'],
 			'statementUrl'    => $s['statement_url'],
 			'statementText'   => $s['statement_text'],

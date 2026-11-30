@@ -1,0 +1,36 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "fa11y/dark-mode-toggle",
+	"title": "Dark Mode Toggle",
+	"category": "widgets",
+	"description": "A day/night button that switches your site between light and dark mode. Visitors' choice is remembered.",
+	"keywords": [ "dark", "night", "light", "theme", "colour scheme" ],
+	"textdomain": "wpfree-accessibility-widget",
+	"attributes": {
+		"showLabel": {
+			"type": "boolean",
+			"default": false
+		},
+		"label": {
+			"type": "string",
+			"default": ""
+		}
+	},
+	"supports": {
+		"html": false,
+		"color": {
+			"text": true,
+			"background": true
+		},
+		"typography": {
+			"fontSize": true
+		},
+		"spacing": {
+			"margin": true,
+			"padding": true
+		}
+	},
+	"editorScript": "file:./index.js",
+	"style": "fa11y-dark"
+}

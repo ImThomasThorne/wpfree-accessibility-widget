@@ -52,7 +52,6 @@
 		cognitive: svg('<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/>'),
 		motor: svg('<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>'),
 		dyslexia: svg('<path d="M2 5h7a3 3 0 0 1 3 3v12a2.5 2.5 0 0 0-2.5-2.5H2zM22 5h-7a3 3 0 0 0-3 3v12a2.5 2.5 0 0 1 2.5-2.5H22z"/>'),
-		dark: svg('<path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11z"/>'),
 		close: svg('<path d="M6 6l12 12M18 6 6 18"/>', 2.5),
 		reset: svg('<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>'),
 		check: svg('<path d="m5 12 5 5 9-10"/>', 3),
@@ -87,7 +86,7 @@
 		{ id: 'highlightTitles', group: 'content', type: 'toggle', label: 'Highlight Headings' },
 		{ id: 'magnifier', group: 'content', type: 'toggle', label: 'Text Magnifier', hint: 'Hover over or focus text to see it enlarged.' },
 
-		{ id: 'contrast', group: 'colour', type: 'cycle', label: 'Contrast', levels: ['Dark', 'Light', 'High', 'Inverted'], excludes: ['darkMode'] },
+		{ id: 'contrast', group: 'colour', type: 'cycle', label: 'Contrast', levels: ['Dark', 'Light', 'High', 'Inverted'] },
 		{ id: 'saturation', group: 'colour', type: 'cycle', label: 'Saturation', levels: ['Low', 'High', 'Monochrome'] },
 		{ id: 'customColors', group: 'colour', type: 'colours', label: 'Custom Colours' },
 
@@ -100,10 +99,7 @@
 		{ id: 'hideImages', group: 'navigation', type: 'toggle', label: 'Hide Images' },
 		{ id: 'cursor', group: 'navigation', type: 'cycle', label: 'Big Cursor', levels: ['Black', 'White'] },
 		{ id: 'highlightHover', group: 'navigation', type: 'toggle', label: 'Highlight Hover' },
-		{ id: 'highlightFocus', group: 'navigation', type: 'toggle', label: 'Highlight Focus' },
-
-		// Profile-only setting (no tile of its own). Swaps neutral colours only; see startDarkMode().
-		{ id: 'darkMode', group: 'profile-only', type: 'toggle', label: 'Dark Mode', excludes: ['contrast', 'textColor', 'titleColor', 'bgColor'] }
+		{ id: 'highlightFocus', group: 'navigation', type: 'toggle', label: 'Highlight Focus' }
 	];
 
 	var GROUPS = [
@@ -118,9 +114,7 @@
 		{ id: 'adhd', label: 'ADHD Friendly', desc: 'Reading mask, fewer distractions', prefs: { readingMask: true, stopAnimations: true, saturation: 1 } },
 		{ id: 'cognitive', label: 'Cognitive & Learning', desc: 'Clearer text, reading aids', prefs: { readableFont: true, highlightTitles: true, highlightLinks: true, readingGuide: true, stopAnimations: true } },
 		{ id: 'motor', label: 'Motor Impaired', desc: 'Big cursor, strong focus', prefs: { cursor: 1, highlightFocus: true, highlightHover: true, stopAnimations: true } },
-		{ id: 'dyslexia', label: 'Dyslexia Friendly', desc: 'Dyslexia font and spacing', prefs: { dyslexiaFont: true, letterSpacing: 1, lineHeight: 2 } },
-		// Uses the "Inverted" contrast mode: swaps light and dark, keeps hues, leaves photos and video untouched.
-		{ id: 'dark', label: 'Dark Mode', desc: 'Swaps black and white, keeps brand colours', prefs: { darkMode: true } }
+		{ id: 'dyslexia', label: 'Dyslexia Friendly', desc: 'Dyslexia font and spacing', prefs: { dyslexiaFont: true, letterSpacing: 1, lineHeight: 2 } }
 	];
 
 	var SWATCHES = [
@@ -207,8 +201,6 @@
 		var enabledIds = cfg.features || FEATURES.map(function (f) { return f.id; });
 		var enabledProfiles = cfg.profiles || PROFILES.map(function (p) { return p.id; });
 		this.features = FEATURES.filter(function (f) {
-			// Dark mode is switched on/off with its profile rather than in the feature list.
-			if (f.id === 'darkMode') return enabledProfiles.indexOf('dark') !== -1;
 			if (enabledIds.indexOf(f.id) === -1) return false;
 			if (f.id === 'readAloud' && !hasSpeech) return false;
 			return true;
@@ -609,11 +601,6 @@
 
 	Widget.prototype.setColour = function (key, value) {
 		this.set(key, value || '');
-		if (value && this.prefs.darkMode) {
-			// Custom colours and dark mode would fight each other; the latest choice wins.
-			delete this.prefs.darkMode;
-			if (this.prefs.profile === 'dark') delete this.prefs.profile;
-		}
 		this.commit(true);
 		var g = COLOUR_GROUPS.filter(function (x) { return x.key === key; })[0];
 		var name = 'default';
@@ -769,7 +756,6 @@
 		this.behaviour('readAloud', p.readAloud, this.startReadAloud);
 		this.behaviour('muteSounds', p.muteSounds, this.startMute);
 		this.behaviour('stopAnimations', p.stopAnimations, this.startStopMedia);
-		this.behaviour('darkMode', p.darkMode, this.startDarkMode);
 	};
 
 	Widget.prototype.behaviour = function (name, on, start) {
@@ -782,7 +768,7 @@
 	};
 
 	Widget.prototype.startGuide = function () {
-		var bar = el('div', 'fa11y-ui fa11y-reading-guide', { 'aria-hidden': 'true' });
+		var bar = el('div', 'fa11y-ui fa11y-reading-guide-bar', { 'aria-hidden': 'true' });
 		bar.style.top = Math.round(window.innerHeight / 2) + 'px';
 		document.body.appendChild(bar);
 		var move = function (e) { bar.style.top = e.clientY + 'px'; };
@@ -831,7 +817,7 @@
 	};
 
 	Widget.prototype.startMagnifier = function () {
-		var tip = el('div', 'fa11y-ui fa11y-magnifier', { 'aria-hidden': 'true' });
+		var tip = el('div', 'fa11y-ui fa11y-magnifier-tip', { 'aria-hidden': 'true' });
 		tip.hidden = true;
 		document.body.appendChild(tip);
 		this.magnifierTip = tip;
@@ -1030,283 +1016,6 @@
 				var pr = v.play();
 				if (pr && pr.catch) pr.catch(function () {});
 			});
-		};
-	};
-
-	/* ------------------------------------------------------------------ *
-	 * Dark mode — swaps ONLY neutral colours (white, greys, black, plus colours
-	 * close to the site's configured light/dark colours).
-	 * Brand colours (anything with noticeable hue) and images are untouched.
-	 *  - Neutral backgrounds are swapped (light colour -> dark colour, greys in proportion).
-	 *    Translucent overlays that dim a photo (e.g. a Cover block's overlay) are kept.
-	 *  - Text, borders, shadows and SVG fills are only touched where the background
-	 *    behind them changed. On an untouched brand-coloured background (a green footer,
-	 *    a pink button) they keep the site's own colours. Where the background did change,
-	 *    a neutral colour is swapped if that reads better against the new background.
-	 * Values are written as inline CSS variables (--fa11y-dm-*) plus a data-fa11y-dm
-	 * attribute; fa11y-features.css applies them with !important, so they beat theme
-	 * rules such as WordPress's `.has-base-background-color { ... !important }`.
-	 * Features that must win over dark mode (e.g. Highlight Links) use more specific selectors.
-	 * ------------------------------------------------------------------ */
-	var NEUTRAL_CHROMA = 30; // max(r,g,b) - min(r,g,b) at or below this counts as neutral (0-255)
-	var CANVAS_WHITE = { r: 255, g: 255, b: 255, a: 1 };
-	var BLACK = { r: 0, g: 0, b: 0, a: 1 };
-	var DM_BORDERS = ['border-top', 'border-right', 'border-bottom', 'border-left'];
-	// CSS property -> short name used for the --fa11y-dm-* variable and the data-fa11y-dm token.
-	var DM_PROPS = {
-		'background-color': 'bg', 'color': 'color', 'fill': 'fill', 'stroke': 'stroke', 'box-shadow': 'shadow',
-		'border-top-color': 'bt', 'border-right-color': 'br', 'border-bottom-color': 'bb', 'border-left-color': 'bl',
-		'filter': 'invert'
-	};
-	// Form fields whose colours dark mode swaps (buttons and tick boxes are left to the site's styling).
-	var DM_FIELD_SKIP = { checkbox: 1, radio: 1, range: 1, color: 1, image: 1, hidden: 1, submit: 1, button: 1, reset: 1 };
-	function isField(n) {
-		return n.tagName === 'SELECT' || n.tagName === 'TEXTAREA' ||
-			(n.tagName === 'INPUT' && !DM_FIELD_SKIP[(n.getAttribute('type') || 'text').toLowerCase()]);
-	}
-
-	var colourCache = {};
-	var colourCtx = null;
-	function parseRGB(s) {
-		s = String(s || '').trim();
-		var m = /^rgba?\(([^)]+)\)$/.exec(s);
-		if (m) {
-			var p = m[1].split(/[\s,\/]+/).filter(Boolean).map(parseFloat);
-			if (p.length >= 3 && !p.some(isNaN)) return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 };
-		}
-		// Other formats browsers may report (oklch(), color(srgb ...), color-mix() results):
-		// let a 1px canvas convert them to sRGB.
-		if (!s || s === 'none' || s === 'currentcolor') return null;
-		if (s in colourCache) return colourCache[s];
-		var out = null;
-		try {
-			if (!colourCtx) colourCtx = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
-			colourCtx.clearRect(0, 0, 1, 1);
-			colourCtx.fillStyle = 'rgba(1, 2, 3, 0.004)';
-			colourCtx.fillStyle = s; // ignored if the browser can't parse it
-			if (colourCtx.fillStyle !== 'rgba(1, 2, 3, 0.004)') {
-				colourCtx.fillRect(0, 0, 1, 1);
-				var d = colourCtx.getImageData(0, 0, 1, 1).data;
-				out = { r: d[0], g: d[1], b: d[2], a: Math.round(d[3] / 255 * 100) / 100 };
-			}
-		} catch (e) { /* no canvas: leave the colour alone */ }
-		colourCache[s] = out;
-		return out;
-	}
-	function isNeutral(c) { return Math.max(c.r, c.g, c.b) - Math.min(c.r, c.g, c.b) <= NEUTRAL_CHROMA; }
-	function invertRGB(c) { return { r: 255 - c.r, g: 255 - c.g, b: 255 - c.b, a: c.a }; }
-	function rgbCss(c) {
-		var r = Math.round(c.r), g = Math.round(c.g), b = Math.round(c.b);
-		return c.a < 1 ? 'rgba(' + r + ', ' + g + ', ' + b + ', ' + c.a + ')' : 'rgb(' + r + ', ' + g + ', ' + b + ')';
-	}
-	function over(fg, bg) { // composite fg (may be translucent) over an opaque bg
-		var a = fg.a;
-		return { r: fg.r * a + bg.r * (1 - a), g: fg.g * a + bg.g * (1 - a), b: fg.b * a + bg.b * (1 - a), a: 1 };
-	}
-	function relLum(c) {
-		var f = function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
-		return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b);
-	}
-	function ratioRGB(a, b) {
-		var l1 = relLum(a), l2 = relLum(b);
-		return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
-	}
-	function hexRGB(h) {
-		return HEX.test(h || '') ? { r: parseInt(h.substr(1, 2), 16), g: parseInt(h.substr(3, 2), 16), b: parseInt(h.substr(5, 2), 16), a: 1 } : null;
-	}
-
-	/*
-	 * The site's own light and dark colours (plugin settings "Dark mode colours",
-	 * or `darkMode: { light, dark }` in the standalone config). Blank = white / black.
-	 * Dark mode swaps them exactly, maps shades in between proportionally, and also
-	 * treats colours close to either one as swappable — so an off-white or a
-	 * slightly tinted dark (e.g. a navy-black) is swapped rather than kept as a "brand" colour.
-	 */
-	var DM_CFG = cfg.darkMode || {};
-	var DM_LIGHT = hexRGB(DM_CFG.light) || { r: 255, g: 255, b: 255, a: 1 };
-	var DM_DARK = hexRGB(DM_CFG.dark) || { r: 0, g: 0, b: 0, a: 1 };
-	var DM_NEAR = 40; // colour distance counted as "close to" one of the site's colours
-
-	function avg(c) { return (c.r + c.g + c.b) / 3; }
-	function dist(a, b) { return Math.sqrt(Math.pow(a.r - b.r, 2) + Math.pow(a.g - b.g, 2) + Math.pow(a.b - b.b, 2)); }
-	function swappable(c) { return isNeutral(c) || dist(c, DM_LIGHT) <= DM_NEAR || dist(c, DM_DARK) <= DM_NEAR; }
-
-	/** Light colour -> dark colour, dark -> light, shades in between proportionally. Keeps alpha. */
-	function swapRGB(c) {
-		var span = avg(DM_LIGHT) - avg(DM_DARK);
-		if (Math.abs(span) < 16) return invertRGB(c); // the two colours are too similar to map between
-		var t = Math.max(0, Math.min(1, (avg(c) - avg(DM_DARK)) / span)); // 1 = as light as the light colour
-		return {
-			r: DM_LIGHT.r + (DM_DARK.r - DM_LIGHT.r) * t,
-			g: DM_LIGHT.g + (DM_DARK.g - DM_LIGHT.g) * t,
-			b: DM_LIGHT.b + (DM_DARK.b - DM_LIGHT.b) * t,
-			a: c.a
-		};
-	}
-
-	/** For a swappable foreground: the swapped colour if it reads better on bg, else null (keep). */
-	function bestNeutral(fg, bg) {
-		if (!bg || !swappable(fg) || fg.a === 0) return null;
-		var sw = swapRGB(fg);
-		return ratioRGB(over(sw, bg), bg) > ratioRGB(over(fg, bg), bg) + 0.01 ? sw : null;
-	}
-
-	/** Does this element show a photo/video behind its content (e.g. a WordPress Cover block)? */
-	function hasMediaBackground(n) {
-		for (var c = n.firstElementChild; c; c = c.nextElementSibling) {
-			if ((c.tagName === 'IMG' || c.tagName === 'VIDEO' || c.tagName === 'PICTURE') && getComputedStyle(c).position === 'absolute') return true;
-		}
-		return false;
-	}
-	function sameRGB(a, b) { return !!a && !!b && dist(a, b) < 1.5; }
-
-	/** Swap the neutral colours in a computed box-shadow (solid ones only; soft drop shadows are kept). */
-	function swapShadow(value) {
-		var changed = false;
-		var out = value.replace(/rgba?\([^)]*\)/g, function (s) {
-			var c = parseRGB(s);
-			if (!c || c.a < 0.5 || !swappable(c)) return s;
-			changed = true;
-			return rgbCss(swapRGB(c));
-		});
-		return changed ? out : null;
-	}
-
-	Widget.prototype.startDarkMode = function () {
-		var html = document.documentElement;
-		// element -> { bg: opaque background behind its content after the swap, orig: the same before it (null = unknown/image) }
-		var info = new WeakMap();
-		var touched = new Set(); // elements given --fa11y-dm-* variables
-
-		var write = function (node, prop, value) {
-			var key = DM_PROPS[prop];
-			node.style.setProperty('--fa11y-dm-' + key, value);
-			var tokens = (node.getAttribute('data-fa11y-dm') || '').split(' ').filter(Boolean);
-			if (tokens.indexOf(key) === -1) node.setAttribute('data-fa11y-dm', tokens.concat(key).join(' '));
-			touched.add(node);
-		};
-		var parentInfo = function (node) {
-			for (var p = node.parentElement; p; p = p.parentElement) {
-				if (info.has(p)) return info.get(p);
-			}
-			return { bg: CANVAS_WHITE, orig: CANVAS_WHITE };
-		};
-
-		var run = function () {
-			var all = [html, document.body].concat(Array.prototype.slice.call(document.body.getElementsByTagName('*')));
-			var jobs = [];
-
-			// Pass 1: read every original value before changing anything.
-			for (var i = 0; i < all.length; i++) {
-				var n = all[i];
-				if (info.has(n) || SKIP_TAGS[n.tagName]) continue;
-				if (n !== html && n !== document.body && inUI(n)) continue;
-				var cs = getComputedStyle(n);
-				var job = {
-					el: n,
-					bg: cs.backgroundColor,
-					bgImage: cs.backgroundImage !== 'none' || hasMediaBackground(n),
-					overlay: (cs.position === 'absolute' || cs.position === 'fixed') && parseFloat(cs.opacity) < 1,
-					field: isField(n),
-					color: cs.color,
-					svg: n.namespaceURI === 'http://www.w3.org/2000/svg',
-					fill: cs.fill,
-					stroke: cs.stroke,
-					shadow: cs.boxShadow,
-					borders: []
-				};
-				for (var b = 0; b < DM_BORDERS.length; b++) {
-					var side = DM_BORDERS[b];
-					if (cs.getPropertyValue(side + '-style') !== 'none' && parseFloat(cs.getPropertyValue(side + '-width')) > 0) {
-						job.borders.push([side + '-color', cs.getPropertyValue(side + '-color')]);
-					}
-				}
-				jobs.push(job);
-			}
-
-			// Pass 2: decide and write, parents before children (document order).
-			jobs.forEach(function (j) {
-				var node = j.el;
-				var up = node === html ? { bg: CANVAS_WHITE, orig: CANVAS_WHITE } : parentInfo(node);
-				var eff = up.bg, orig = up.orig;
-				var bg = parseRGB(j.bg);
-
-				// A light/grey form field with its arrow or icon drawn as a background image
-				// (common for dropdowns and search boxes): CSS can't recolour that image, so
-				// invert the whole field instead. Background, border, text and arrow flip
-				// together and hues are kept. Its options/contents are left alone.
-				if (j.field && j.bgImage && bg && bg.a >= 0.5 && swappable(bg) && !j.overlay) {
-					write(node, 'filter', 'invert(1) hue-rotate(180deg)');
-					info.set(node, { bg: null, orig: null });
-					return;
-				}
-
-				if (bg && bg.a > 0) {
-					var origBg = bg;
-					// A translucent layer dimming a photo keeps its colour, or the photo would wash out.
-					if (swappable(bg) && !j.overlay) {
-						bg = swapRGB(bg);
-						write(node, 'background-color', rgbCss(bg));
-					}
-					eff = eff ? over(bg, eff) : (bg.a >= 0.95 ? over(bg, BLACK) : null);
-					orig = orig ? over(origBg, orig) : (origBg.a >= 0.95 ? over(origBg, BLACK) : null);
-				} else if (node === html) {
-					// Transparent root = white browser canvas; give it the dark colour.
-					eff = swapRGB(CANVAS_WHITE);
-					write(node, 'background-color', rgbCss(eff));
-				}
-				// Content over a background image or photo: we can't know what's behind it, so leave its text alone.
-				if (j.bgImage) eff = orig = null;
-				if (node === html) node.style.setProperty('color-scheme', 'dark');
-				info.set(node, { bg: eff, orig: orig });
-
-				// Only recolour content whose background actually changed. On an untouched
-				// brand-coloured background the site's own text colours are kept.
-				if (!eff || sameRGB(eff, orig)) return;
-
-				var fg = parseRGB(j.color);
-				var newFg = fg && bestNeutral(fg, eff);
-				if (newFg) write(node, 'color', rgbCss(newFg));
-
-				// Borders that follow the text colour (currentColor) update automatically.
-				j.borders.forEach(function (pair) {
-					if (pair[1] === j.color) return;
-					var c = parseRGB(pair[1]);
-					if (c && swappable(c)) write(node, pair[0], rgbCss(swapRGB(c)));
-				});
-
-				// Solid box-shadows are often used as borders (e.g. on form fields).
-				if (j.shadow && j.shadow !== 'none') {
-					var sh = swapShadow(j.shadow);
-					if (sh) write(node, 'box-shadow', sh);
-				}
-
-				if (j.svg) {
-					['fill', 'stroke'].forEach(function (prop) {
-						if (j[prop] === j.color) return; // currentColor
-						var c = parseRGB(j[prop]);
-						var nc = c && bestNeutral(c, eff);
-						if (nc) write(node, prop, rgbCss(nc));
-					});
-				}
-			});
-			html.setAttribute('data-fa11y-dark-ready', '');
-		};
-
-		run();
-		this.mutationHooks.darkMode = run;
-		var self = this;
-		return function () {
-			delete self.mutationHooks.darkMode;
-			touched.forEach(function (node) {
-				Object.keys(DM_PROPS).forEach(function (prop) { node.style.removeProperty('--fa11y-dm-' + DM_PROPS[prop]); });
-				node.removeAttribute('data-fa11y-dm');
-				if (node.getAttribute('style') === '') node.removeAttribute('style');
-			});
-			touched.clear();
-			html.style.removeProperty('color-scheme');
-			if (html.getAttribute('style') === '') html.removeAttribute('style');
-			html.removeAttribute('data-fa11y-dark-ready');
 		};
 	};
 
