@@ -206,7 +206,9 @@ html.fa11y-dark-mode:not([data-fa11y-dark-ready])::after {
 /* ==========================================================================
    Overlays created by the widget in the light DOM (all carry .fa11y-ui)
    ========================================================================== */
-.fa11y-reading-guide {
+/* Overlay class names must not match a feature's <html> class (fa11y-<feature-id>, e.g.
+   fa11y-reading-guide), or the overlay's styles land on the whole page. */
+.fa11y-reading-guide-bar {
 	position: fixed;
 	left: 0;
 	right: 0;
@@ -231,7 +233,7 @@ html.fa11y-dark-mode:not([data-fa11y-dark-ready])::after {
 .fa11y-mask-top { top: 0; }
 .fa11y-mask-bottom { bottom: 0; }
 
-.fa11y-magnifier {
+.fa11y-magnifier-tip {
 	position: fixed;
 	z-index: 2147482500;
 	max-width: min(640px, calc(100vw - 32px));
@@ -249,7 +251,7 @@ html.fa11y-dark-mode:not([data-fa11y-dark-ready])::after {
 	overflow-wrap: anywhere;
 	box-sizing: border-box;
 }
-.fa11y-magnifier[hidden] { display: none; }
+.fa11y-magnifier-tip[hidden] { display: none; }
 
 /* Class doubled so it outranks dark mode's [data-fa11y-dm] rules. */
 html body .fa11y-speaking.fa11y-speaking {
@@ -268,6 +270,6 @@ html.fa11y-read-aloud body :is(p, li, h1, h2, h3, h4, h5, h6, td, th, blockquote
 }
 
 @media (forced-colors: active) {
-	.fa11y-reading-guide { background: Highlight; border-color: CanvasText; forced-color-adjust: none; }
-	.fa11y-magnifier { border-color: CanvasText; }
+	.fa11y-reading-guide-bar { background: Highlight; border-color: CanvasText; forced-color-adjust: none; }
+	.fa11y-magnifier-tip { border-color: CanvasText; }
 }

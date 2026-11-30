@@ -782,7 +782,7 @@
 	};
 
 	Widget.prototype.startGuide = function () {
-		var bar = el('div', 'fa11y-ui fa11y-reading-guide', { 'aria-hidden': 'true' });
+		var bar = el('div', 'fa11y-ui fa11y-reading-guide-bar', { 'aria-hidden': 'true' });
 		bar.style.top = Math.round(window.innerHeight / 2) + 'px';
 		document.body.appendChild(bar);
 		var move = function (e) { bar.style.top = e.clientY + 'px'; };
@@ -831,7 +831,7 @@
 	};
 
 	Widget.prototype.startMagnifier = function () {
-		var tip = el('div', 'fa11y-ui fa11y-magnifier', { 'aria-hidden': 'true' });
+		var tip = el('div', 'fa11y-ui fa11y-magnifier-tip', { 'aria-hidden': 'true' });
 		tip.hidden = true;
 		document.body.appendChild(tip);
 		this.magnifierTip = tip;
