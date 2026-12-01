@@ -33,11 +33,6 @@
 		statementUrl: '',          // e.g. '/accessibility' — adds a link at the bottom of the menu
 		statementText: 'Accessibility statement',
 
-		// Dark Mode profile: your site's own light and dark colours. They swap with each other
-		// exactly; greys in between map proportionally; brand colours are left alone.
-		// Omit (or leave '') for pure white / pure black.
-		darkMode: { light: '', dark: '' },   // e.g. { light: '#F3F6F4', dark: '#081A2B' }
-
 		// Behaviour
 		shortcut: true,            // Alt + A opens/closes the menu
 		remember: true,            // false = choices last only until the tab is closed
@@ -53,7 +48,7 @@
 			'readAloud', 'pageStructure', 'readingGuide', 'readingMask', 'stopAnimations',
 			'muteSounds', 'hideImages', 'cursor', 'highlightHover', 'highlightFocus'
 		],
-		profiles: ['seizure', 'vision', 'adhd', 'cognitive', 'motor', 'dyslexia', 'dark']
+		profiles: ['seizure', 'vision', 'adhd', 'cognitive', 'motor', 'dyslexia']
 
 		// cssUrl: '/a11y/css/fa11y-widget.css'  // only needed if you move the CSS away from ../css/ relative to the JS
 	};
@@ -68,10 +63,23 @@
 	<!-- 4) WIDGET -->
 	<script src="assets/js/fa11y-widget.js" defer></script>
 
+	<!--
+		DARK MODE TOGGLE (optional, independent of the widget above).
+		Place a toggle button anywhere in the page (see the header below). The config is
+		optional: your site's own light and dark colours, which swap with each other exactly;
+		greys in between map proportionally; brand colours are left alone. Omit for pure
+		white / pure black. fa11y-dark-early.js must stay in <head> and not be deferred.
+	-->
+	<script>window.fa11yDarkConfig = { light: '', dark: '' };   // e.g. { light: '#F3F6F4', dark: '#081A2B' }</script>
+	<script src="assets/js/fa11y-dark-early.js"></script>
+	<link rel="stylesheet" href="assets/css/fa11y-dark.css">
+	<script src="assets/js/fa11y-dark.js" defer></script>
+
 	<style>
 		body { margin: 0; font: 18px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #1a1a1a; background: #fafafa; }
 		header, footer { background: #0B3A66; color: #fff; padding: 1rem 2rem; }
 		header a, footer a { color: #fff; }
+		header { display: flex; align-items: center; justify-content: space-between; }
 		nav ul { list-style: none; display: flex; gap: 1.5rem; margin: 0; padding: 0; }
 		main { max-width: 760px; margin: 0 auto; padding: 2rem; }
 		img { max-width: 100%; height: auto; border-radius: 8px; }
@@ -89,6 +97,13 @@
 				<li><a href="#contact">Contact</a></li>
 			</ul>
 		</nav>
+		<!-- Dark mode toggle. The icon swaps between moon and sun; label is for screen readers
+		     (remove the fa11y-dark-toggle__sr class and add has-label to the button to show it). -->
+		<button type="button" class="fa11y-dark-toggle" data-fa11y-dark-toggle aria-pressed="false">
+			<svg class="fa11y-dark-toggle__moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11z"/></svg>
+			<svg class="fa11y-dark-toggle__sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+			<span class="fa11y-dark-toggle__sr">Dark mode</span>
+		</button>
 	</header>
 
 	<main>
@@ -98,7 +113,8 @@
 		<section id="about" aria-labelledby="about-h" class="card">
 			<h2 id="about-h">Things to try</h2>
 			<ul>
-				<li>Turn on <strong>Dark Mode</strong> or <strong>Monochrome</strong> — the button and menu keep their own colours.</li>
+				<li>Press the <strong>moon</strong> button in the header for dark mode. It's remembered when you reload.</li>
+				<li>Turn on <strong>Monochrome</strong>. The button and menu keep their own colours.</li>
 				<li>Use <strong>Page Structure</strong> to jump between headings, landmarks and links.</li>
 				<li>Turn on <strong>Read Aloud</strong> and click this sentence to hear it.</li>
 				<li>Turn on <strong>Stop Animations</strong> to stop this spinner: <span class="spin" aria-hidden="true"></span></li>

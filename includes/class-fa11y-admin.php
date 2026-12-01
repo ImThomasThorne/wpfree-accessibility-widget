@@ -151,7 +151,7 @@ class FA11Y_Admin {
 				<h2 id="fa11y-pick-title"><?php esc_html_e( 'Choose your dark mode colours', 'wpfree-accessibility-widget' ); ?></h2>
 				<button type="button" class="fa11y-pick-x" data-pick-close aria-label="<?php esc_attr_e( 'Close', 'wpfree-accessibility-widget' ); ?>"><span aria-hidden="true">&times;</span></button>
 			</div>
-			<p id="fa11y-pick-intro"><?php esc_html_e( 'Pick the colour your site uses for light areas and the one it uses for dark areas. Dark Mode swaps them with each other. Colours your theme uses for its background and text are labelled to help.', 'wpfree-accessibility-widget' ); ?></p>
+			<p id="fa11y-pick-intro"><?php esc_html_e( 'Pick the colour your site uses for light areas and the one it uses for dark areas. The dark mode toggle swaps them with each other. Colours your theme uses for its background and text are labelled to help.', 'wpfree-accessibility-widget' ); ?></p>
 
 			<div class="fa11y-pick-cols">
 				<?php foreach ( $columns as $key => $col ) : ?>
@@ -328,8 +328,30 @@ class FA11Y_Admin {
 						</div>
 
 						<div class="fa11y-card">
-							<h2><?php esc_html_e( 'Dark mode colours', 'wpfree-accessibility-widget' ); ?></h2>
-							<p class="fa11y-card-intro"><?php esc_html_e( 'The Dark Mode profile swaps your site\'s light and dark colours and leaves brand colours alone. If your theme uses an off-white or a dark grey rather than pure white and black, choose them here so they swap with each other exactly. Shades in between are mapped proportionally. Leave both blank to use pure white and black.', 'wpfree-accessibility-widget' ); ?></p>
+							<h2><?php esc_html_e( 'Dark mode toggle', 'wpfree-accessibility-widget' ); ?></h2>
+							<p class="fa11y-card-intro"><?php esc_html_e( 'A day/night button you place yourself, separate from the accessibility menu. It swaps your site\'s light and dark colours and leaves brand colours alone. Visitors\' choice is remembered on their device.', 'wpfree-accessibility-widget' ); ?></p>
+							<table class="form-table" role="presentation">
+								<tr>
+									<th scope="row"><?php esc_html_e( 'Status', 'wpfree-accessibility-widget' ); ?></th>
+									<td><?php self::checkbox( $s, 'dark_enabled', __( 'Enable dark mode', 'wpfree-accessibility-widget' ), __( 'When off, toggles on your pages are hidden and the site always shows in its normal colours. Works whether or not the accessibility menu is on.', 'wpfree-accessibility-widget' ) ); ?></td>
+								</tr>
+								<tr>
+									<th scope="row"><?php esc_html_e( 'Adding the toggle', 'wpfree-accessibility-widget' ); ?></th>
+									<td>
+										<p><?php esc_html_e( 'In the block editor or Site Editor, add the "Dark Mode Toggle" block, for example to your header so it appears on every page. You can set its colours, size and an optional text label.', 'wpfree-accessibility-widget' ); ?></p>
+										<p>
+											<?php esc_html_e( 'In other page builders, use the shortcode:', 'wpfree-accessibility-widget' ); ?>
+											<code>[fa11y_dark_toggle]</code>
+										</p>
+										<p class="description">
+											<?php esc_html_e( 'Options:', 'wpfree-accessibility-widget' ); ?>
+											<code>label="Night mode"</code> <code>show_label="yes"</code> <code>class="my-class"</code>
+										</p>
+									</td>
+								</tr>
+							</table>
+							<h3><?php esc_html_e( 'Colours', 'wpfree-accessibility-widget' ); ?></h3>
+							<p class="fa11y-card-intro"><?php esc_html_e( 'If your theme uses an off-white or a dark grey rather than pure white and black, choose them here so they swap with each other exactly. Shades in between are mapped proportionally. Leave both blank to use pure white and black.', 'wpfree-accessibility-widget' ); ?></p>
 							<?php $theme = FA11Y_Settings::theme_colours(); ?>
 							<?php if ( $theme['entries'] ) : ?>
 								<p>

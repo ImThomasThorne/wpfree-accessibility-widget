@@ -26,6 +26,7 @@ define( 'FA11Y_URL', plugin_dir_url( __FILE__ ) );
 
 require_once FA11Y_DIR . 'includes/class-fa11y-settings.php';
 require_once FA11Y_DIR . 'includes/class-fa11y-frontend.php';
+require_once FA11Y_DIR . 'includes/class-fa11y-dark-mode.php';
 
 if ( is_admin() ) {
 	require_once FA11Y_DIR . 'includes/class-fa11y-admin.php';
@@ -33,6 +34,8 @@ if ( is_admin() ) {
 }
 
 FA11Y_Frontend::init();
+// Dark mode has its own toggle (block / shortcode), separate from the accessibility menu.
+FA11Y_Dark_Mode::init();
 
 // Updates are served from GitHub releases via plugin-update-checker (bundled
 // in plugin-update-checker/). Sites see an update when a release is published

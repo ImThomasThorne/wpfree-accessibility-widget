@@ -10,7 +10,9 @@
 	var cfg = w.fa11yConfig || {};
 	var KEY = 'fa11y-prefs';
 	var COLOR_KEYS = { textColor: 1, titleColor: 1, bgColor: 1 };
-	var NO_CLASS = { profile: 1, fontScale: 1 }; // fontScale is applied by the widget (needs the DOM)
+	// fontScale is applied by the widget (needs the DOM). darkMode: left over from older
+	// versions, where dark mode was a profile; it now has its own toggle (fa11y-dark.js).
+	var NO_CLASS = { profile: 1, fontScale: 1, darkMode: 1 };
 	var HEX = /^#[0-9a-f]{6}$/i;
 
 	function kebab(s) {
@@ -22,8 +24,6 @@
 	}
 
 	function enabled(key) {
-		// Dark mode belongs to the "dark" profile rather than the feature list.
-		if (key === 'darkMode') return !cfg.profiles || cfg.profiles.indexOf('dark') !== -1;
 		return !cfg.features || cfg.features.indexOf(featureFor(key)) !== -1;
 	}
 
@@ -121,10 +121,5 @@
 
 	try {
 		apply(initial);
-		// Dark mode briefly covers the page (see CSS) until the widget has swapped the
-		// colours. Safety net: uncover after 3s even if the widget never runs.
-		if (initial.darkMode && enabled('darkMode')) {
-			setTimeout(function () { d.documentElement.setAttribute('data-fa11y-dark-ready', ''); }, 3000);
-		}
 	} catch (e) { /* never break the page */ }
 })(window, document);

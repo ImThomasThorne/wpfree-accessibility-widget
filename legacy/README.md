@@ -1,6 +1,6 @@
 # Accessibility widget: standalone (non-WordPress) version
 
-This folder holds the WordPress plugin's accessibility menu, packaged to drop into any website (for example the Astro portfolio site). It uses **the same files as the plugin**, so it has every feature: the profiles (including Dark Mode), text and colour adjustments, read aloud, page structure, and the rest.
+This folder holds the WordPress plugin's accessibility menu, packaged to drop into any website (for example the Astro portfolio site). It uses **the same files as the plugin**, so it has every feature: the profiles, text and colour adjustments, read aloud, page structure, and the rest. It also includes the separate dark mode toggle.
 
 | Path | What it is |
 |---|---|
@@ -30,17 +30,26 @@ node legacy/sync-from-plugin.js
        position: 'bottom-right',
        colors: { buttonBg: '#081A2B', buttonFg: '#F3F6F4', accent: '#0B3A66' },
        panelTheme: 'dark',
-       darkMode: { light: '#F3F6F4', dark: '#081A2B' }, // the old site's off-white and navy-black
        statementUrl: '/accessibility'
      };
    </script>
    <script is:inline src="/a11y/js/fa11y-early.js"></script>
    <link rel="stylesheet" href="/a11y/css/fa11y-features.css" />
    <script is:inline src="/a11y/js/fa11y-widget.js" defer></script>
+
+   <!-- Optional: dark mode toggle (separate from the accessibility menu) -->
+   <script is:inline>
+     window.fa11yDarkConfig = { light: '#F3F6F4', dark: '#081A2B' }; // the old site's off-white and navy-black
+   </script>
+   <script is:inline src="/a11y/js/fa11y-dark-early.js"></script>
+   <link rel="stylesheet" href="/a11y/css/fa11y-dark.css" />
+   <script is:inline src="/a11y/js/fa11y-dark.js" defer></script>
    ```
 
+   For the dark mode toggle, put the button wherever you want it, e.g. in the header. Copy it from the header of `index.html`: it's a `<button data-fa11y-dark-toggle>` with a moon and a sun icon.
+
    - `is:inline` stops Astro bundling or moving the scripts.
-   - `fa11y-early.js` must stay in `<head>` and must **not** be deferred. It applies the visitor's saved choices before the page first paints.
+   - `fa11y-early.js` and `fa11y-dark-early.js` must stay in `<head>` and must **not** be deferred. They apply the visitor's saved choices before the page first paints.
    - Every config option is optional. See `index.html` for the full list with comments.
 
 3. Remove the old widget code from the site:
