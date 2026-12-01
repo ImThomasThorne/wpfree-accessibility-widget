@@ -224,20 +224,9 @@ html.fa11y-filtered::before {
 }
 .fa11y-magnifier-tip[hidden] { display: none; }
 
-/* Class doubled so it outranks the dark mode toggle's [data-fa11y-dm] rules (fa11y-dark.css). */
-html body .fa11y-speaking.fa11y-speaking {
-	outline: 3px solid #ffd400 !important;
-	outline-offset: 2px !important;
-	background-color: rgba(255, 212, 0, 0.25) !important;
-}
 html .fa11y-target-flash {
 	outline: 4px solid #0b57d0 !important;
 	outline-offset: 4px !important;
-}
-html.fa11y-read-aloud body :is(p, li, h1, h2, h3, h4, h5, h6, td, th, blockquote, figcaption, dt, dd, label, caption):not(.fa11y-ui *, #wpadminbar *):hover {
-	outline: 2px dotted currentColor;
-	outline-offset: 2px;
-	cursor: help;
 }
 
 @media (forced-colors: active) {

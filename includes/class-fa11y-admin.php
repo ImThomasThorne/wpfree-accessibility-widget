@@ -437,7 +437,6 @@ class FA11Y_Admin {
 									</div>
 								</fieldset>
 							<?php endforeach; ?>
-							<p class="description"><?php esc_html_e( 'Read aloud uses the visitor\'s browser speech engine and is hidden automatically in browsers that do not support it.', 'wpfree-accessibility-widget' ); ?></p>
 						</div>
 
 						<?php submit_button(); ?>

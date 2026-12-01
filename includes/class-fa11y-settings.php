@@ -48,7 +48,6 @@ class FA11Y_Settings {
 			'navigation' => array(
 				'label' => __( 'Orientation & navigation', 'wpfree-accessibility-widget' ),
 				'items' => array(
-					'readAloud'       => __( 'Read aloud (text to speech)', 'wpfree-accessibility-widget' ),
 					'pageStructure'   => __( 'Page structure (headings, landmarks, links)', 'wpfree-accessibility-widget' ),
 					'readingGuide'    => __( 'Reading guide', 'wpfree-accessibility-widget' ),
 					'readingMask'     => __( 'Reading mask', 'wpfree-accessibility-widget' ),

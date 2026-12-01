@@ -1,6 +1,6 @@
 # Accessibility widget: standalone (non-WordPress) version
 
-This folder holds the WordPress plugin's accessibility menu, packaged to drop into any website (for example the Astro portfolio site). It uses **the same files as the plugin**, so it has every feature: the profiles, text and colour adjustments, read aloud, page structure, and the rest. It also includes the separate dark mode toggle.
+This folder holds the WordPress plugin's accessibility menu, packaged to drop into any website (for example the Astro portfolio site). It uses **the same files as the plugin**, so it has every feature: the profiles, text and colour adjustments, page structure, and the rest. It also includes the separate dark mode toggle.
 
 | Path | What it is |
 |---|---|

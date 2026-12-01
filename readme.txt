@@ -18,7 +18,7 @@ Adds a floating accessibility button to every page. Visitors can personalise the
 
 **Colour:** Dark, light, high and inverted contrast; low, high and monochrome saturation; custom text, heading and background colours.
 
-**Orientation & navigation:** Read aloud (text to speech), page structure navigator (headings, landmarks, links), reading guide, reading mask, stop animations (including GIFs and autoplaying video), mute sounds, hide images, big black or white cursor, highlight on hover, highlight focus.
+**Orientation & navigation:** Page structure navigator (headings, landmarks, links), reading guide, reading mask, stop animations (including GIFs and autoplaying video), mute sounds, hide images, big black or white cursor, highlight on hover, highlight focus.
 
 **Dark mode toggle:** A separate day/night button you place yourself, with the "Dark Mode Toggle" block (for example in your header) or the `[fa11y_dark_toggle]` shortcode in other page builders. It swaps your site's light and dark colours, leaves brand colours and photos alone, and remembers each visitor's choice. Works with or without the accessibility menu.
 

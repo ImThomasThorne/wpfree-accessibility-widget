@@ -1,7 +1,7 @@
 /*!
  * Free Accessibility — widget.
  * Builds the menu inside a Shadow DOM (isolated from theme CSS) and runs the
- * behaviours that need JavaScript (text scaling, reading aids, speech, etc.).
+ * behaviours that need JavaScript (text scaling, reading aids, etc.).
  * Preference -> <html> class mapping lives in fa11y-early.js (window.fa11yEarly).
  */
 (function () {
@@ -36,7 +36,6 @@
 		contrast: svg('<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/>'),
 		saturation: svg('<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/><path d="M12 20a6 6 0 0 0 6-6" />'),
 		palette: svg('<path d="M12 3a9 9 0 0 0 0 18c1.2 0 2-.8 2-2 0-.6-.2-1-.6-1.4-.3-.4-.5-.8-.5-1.3 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4c0-4.2-4-7.5-9-7.5z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/>'),
-		readAloud: svg('<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>'),
 		pageStructure: svg('<rect x="9" y="3" width="6" height="5" rx="1"/><rect x="3" y="16" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/><path d="M12 8v4M6 16v-2h12v2"/>'),
 		readingGuide: svg('<rect x="2" y="10" width="20" height="4" rx="1"/><path d="M4 5h16M4 19h16"/>'),
 		readingMask: svg('<rect x="2" y="3" width="20" height="18" rx="2"/><path d="M2 9h20M2 15h20"/>'),
@@ -90,7 +89,6 @@
 		{ id: 'saturation', group: 'colour', type: 'cycle', label: 'Saturation', levels: ['Low', 'High', 'Monochrome'] },
 		{ id: 'customColors', group: 'colour', type: 'colours', label: 'Custom Colours' },
 
-		{ id: 'readAloud', group: 'navigation', type: 'toggle', label: 'Read Aloud', hint: 'Select any text on the page to hear it read aloud. Press Escape to stop.' },
 		{ id: 'pageStructure', group: 'navigation', type: 'action', label: 'Page Structure' },
 		{ id: 'readingGuide', group: 'navigation', type: 'toggle', label: 'Reading Guide' },
 		{ id: 'readingMask', group: 'navigation', type: 'toggle', label: 'Reading Mask' },
@@ -130,10 +128,7 @@
 	var HEX = /^#[0-9a-f]{6}$/i;
 	var SKIP_TAGS = { SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, TEMPLATE: 1, BR: 1, HR: 1, IMG: 1, VIDEO: 1, AUDIO: 1, CANVAS: 1, IFRAME: 1, OBJECT: 1, EMBED: 1, SOURCE: 1, TRACK: 1, PICTURE: 1, LINK: 1, META: 1 };
 	var FORM_TAGS = { INPUT: 1, SELECT: 1, TEXTAREA: 1, BUTTON: 1 };
-	var READ_SEL = 'p, li, h1, h2, h3, h4, h5, h6, a, button, label, td, th, blockquote, figcaption, dt, dd, summary, caption, legend, q, cite';
 	var FOCUSABLE = 'a[href], button, input, select, textarea, summary, [tabindex], [contenteditable="true"]';
-
-	var hasSpeech = 'speechSynthesis' in window && typeof window.SpeechSynthesisUtterance === 'function';
 
 	/* ------------------------------------------------------------------ *
 	 * Helpers
@@ -200,11 +195,7 @@
 	function Widget() {
 		var enabledIds = cfg.features || FEATURES.map(function (f) { return f.id; });
 		var enabledProfiles = cfg.profiles || PROFILES.map(function (p) { return p.id; });
-		this.features = FEATURES.filter(function (f) {
-			if (enabledIds.indexOf(f.id) === -1) return false;
-			if (f.id === 'readAloud' && !hasSpeech) return false;
-			return true;
-		});
+		this.features = FEATURES.filter(function (f) { return enabledIds.indexOf(f.id) !== -1; });
 		this.featureMap = {};
 		this.features.forEach(function (f) { this.featureMap[f.id] = f; }, this);
 
@@ -467,8 +458,6 @@
 				if (self.isOpen) {
 					e.preventDefault();
 					self.close();
-				} else if (self.speaking) {
-					self.stopSpeaking();
 				}
 				if (self.magnifierTip) self.magnifierTip.hidden = true;
 			}
@@ -753,7 +742,6 @@
 		this.behaviour('readingGuide', p.readingGuide, this.startGuide);
 		this.behaviour('readingMask', p.readingMask, this.startMask);
 		this.behaviour('magnifier', p.magnifier, this.startMagnifier);
-		this.behaviour('readAloud', p.readAloud, this.startReadAloud);
 		this.behaviour('muteSounds', p.muteSounds, this.startMute);
 		this.behaviour('stopAnimations', p.stopAnimations, this.startStopMedia);
 	};
@@ -868,83 +856,6 @@
 			document.removeEventListener('focusout', blur);
 			tip.remove();
 			self.magnifierTip = null;
-		};
-	};
-
-	Widget.prototype.pickVoice = function (lang) {
-		var voices = window.speechSynthesis.getVoices() || [];
-		var l = (lang || 'en').toLowerCase();
-		var exact = voices.filter(function (v) { return v.lang && v.lang.toLowerCase() === l; });
-		if (exact.length) return exact[0];
-		var base = l.split('-')[0];
-		var close = voices.filter(function (v) { return v.lang && v.lang.toLowerCase().indexOf(base) === 0; });
-		return close[0] || null;
-	};
-
-	Widget.prototype.speak = function (node) {
-		var synth = window.speechSynthesis;
-		var text = textOf(node, 4000);
-		if (!text) return;
-		this.stopSpeaking();
-
-		// Chrome cuts off long utterances, so speak in sentence-sized chunks.
-		var parts = text.match(/[^.!?;:]+[.!?;:]*\s*/g) || [text];
-		var chunks = [];
-		var buf = '';
-		parts.forEach(function (s) {
-			if ((buf + s).length > 180 && buf) { chunks.push(buf); buf = ''; }
-			buf += s;
-		});
-		if (buf.trim()) chunks.push(buf);
-
-		var lang = document.documentElement.lang || 'en-GB';
-		var voice = this.pickVoice(lang);
-		var self = this;
-		var token = {};
-		this.speaking = token;
-		node.classList.add('fa11y-speaking');
-		this.speakingNode = node;
-
-		// Queuing speech straight after cancel() clips the start of it in Chromium browsers
-		// (the cancel lands on the new utterance), so give the cancel a moment to finish.
-		// resume() clears a stuck "paused" state some browsers get into.
-		this.speakTimer = setTimeout(function () {
-			if (self.speaking !== token) return;
-			synth.resume();
-			chunks.forEach(function (chunk, i) {
-				var u = new SpeechSynthesisUtterance(chunk);
-				u.lang = lang;
-				if (voice) u.voice = voice;
-				if (i === chunks.length - 1) {
-					u.onend = u.onerror = function () {
-						if (self.speaking === token) self.stopSpeaking();
-					};
-				}
-				synth.speak(u);
-			});
-		}, 150);
-	};
-
-	Widget.prototype.stopSpeaking = function () {
-		clearTimeout(this.speakTimer);
-		if (hasSpeech) window.speechSynthesis.cancel();
-		if (this.speakingNode) this.speakingNode.classList.remove('fa11y-speaking');
-		this.speakingNode = null;
-		this.speaking = null;
-	};
-
-	Widget.prototype.startReadAloud = function () {
-		var self = this;
-		window.speechSynthesis.getVoices(); // warm up voice list
-		var click = function (e) {
-			if (inUI(e.target)) return;
-			var node = e.target.closest(READ_SEL) || textHost(e.target);
-			if (node) self.speak(node);
-		};
-		document.addEventListener('click', click, true);
-		return function () {
-			document.removeEventListener('click', click, true);
-			self.stopSpeaking();
 		};
 	};
 
