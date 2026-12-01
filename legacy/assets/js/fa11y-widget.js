@@ -905,20 +905,28 @@
 		node.classList.add('fa11y-speaking');
 		this.speakingNode = node;
 
-		chunks.forEach(function (chunk, i) {
-			var u = new SpeechSynthesisUtterance(chunk);
-			u.lang = lang;
-			if (voice) u.voice = voice;
-			if (i === chunks.length - 1) {
-				u.onend = u.onerror = function () {
-					if (self.speaking === token) self.stopSpeaking();
-				};
-			}
-			synth.speak(u);
-		});
+		// Queuing speech straight after cancel() clips the start of it in Chromium browsers
+		// (the cancel lands on the new utterance), so give the cancel a moment to finish.
+		// resume() clears a stuck "paused" state some browsers get into.
+		this.speakTimer = setTimeout(function () {
+			if (self.speaking !== token) return;
+			synth.resume();
+			chunks.forEach(function (chunk, i) {
+				var u = new SpeechSynthesisUtterance(chunk);
+				u.lang = lang;
+				if (voice) u.voice = voice;
+				if (i === chunks.length - 1) {
+					u.onend = u.onerror = function () {
+						if (self.speaking === token) self.stopSpeaking();
+					};
+				}
+				synth.speak(u);
+			});
+		}, 150);
 	};
 
 	Widget.prototype.stopSpeaking = function () {
+		clearTimeout(this.speakTimer);
 		if (hasSpeech) window.speechSynthesis.cancel();
 		if (this.speakingNode) this.speakingNode.classList.remove('fa11y-speaking');
 		this.speakingNode = null;
